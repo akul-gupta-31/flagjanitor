@@ -1,0 +1,4 @@
+# Configuration file (YAML). Supported or not, the scanner must say which.
+defaults:
+  holiday_banner_2025: false
+  legacy_search_v1: true

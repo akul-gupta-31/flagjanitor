@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+/*
+ * FlagJanitor design tokens.
+ * Dark developer-tool palette: navy/charcoal surfaces, restrained cyan accent,
+ * and semantic colours for flag status and risk. Use these tokens (e.g.
+ * bg-surface, text-muted, border-line) instead of raw colour values.
+ */
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+}
+
+@theme {
+  /* Surfaces */
+  --color-canvas: #0a0e17;
+  --color-surface: #0f1521;
+  --color-surface-raised: #141b2a;
+  --color-surface-hover: #182133;
+  --color-line: #1e2738;
+  --color-line-strong: #2a3549;
+
+  /* Text */
+  --color-fg: #e4e9f2;
+  --color-muted: #8f9bb0;
+  --color-subtle: #5f6b80;
+
+  /* Accent */
+  --color-accent: #38bdf8;
+  --color-accent-strong: #0ea5e9;
+  --color-accent-muted: #0c2a3d;
+
+  /* Semantic: flag status */
+  --color-active: #34d399;
+  --color-active-muted: #0d2a22;
+  --color-stale: #fbbf24;
+  --color-stale-muted: #2e2410;
+  --color-inconclusive: #a5b4fc;
+  --color-inconclusive-muted: #1c1f3a;
+
+  /* Semantic: danger / risk */
+  --color-danger: #f87171;
+  --color-danger-muted: #2e1416;
+
+  /* Diff */
+  --color-diff-add: #0f2a1e;
+  --color-diff-add-fg: #86efac;
+  --color-diff-del: #2e1418;
+  --color-diff-del-fg: #fca5a5;
+
+  /* Chart fills (status hues stepped into the dark-mode band; validated with
+     the dataviz palette checker against --color-surface). Text never uses these. */
+  --color-chart-active: #10b981;
+  --color-chart-stale: #d97706;
+  --color-chart-inconclusive: #818cf8;
+
+  /* Motion */
+  --animate-indeterminate: indeterminate 1.4s ease-in-out infinite;
+
+  @keyframes indeterminate {
+    0% {
+      left: -33%;
+    }
+    100% {
+      left: 100%;
+    }
+  }
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-fg);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

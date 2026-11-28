@@ -1,0 +1,19 @@
+{
+  "name": "flagjanitor-person-a",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only Flagsmith cleanup investigator and review API",
+  "engines": {
+    "node": ">=22.9.0"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.mjs",
+    "demo": "node --env-file-if-exists=.env scripts/demo.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "typescript": "5.9.3",
+    "diff": "8.0.4"
+  }
+}

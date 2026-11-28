@@ -1,0 +1,310 @@
+{
+  "scan": {
+    "scan_id": "93aeda1a-9dfb-4efa-8681-1342b12b89e5",
+    "status": "completed",
+    "mode": "demo",
+    "project": {
+      "id": 1,
+      "name": "Parcel Shop (fixture)"
+    },
+    "environments": [
+      {
+        "id": 11,
+        "name": "Staging"
+      },
+      {
+        "id": 12,
+        "name": "Production"
+      }
+    ],
+    "repository": {
+      "id": "demo",
+      "github": null,
+      "ref": "fixture",
+      "revision": "fixture-5c4ce4699a6cc333",
+      "source_root": "."
+    },
+    "started_at": "2026-11-28T07:02:52.919Z",
+    "coverage": {
+      "scanned_files": 3,
+      "ignored_files": 0,
+      "gaps": [],
+      "dynamic_sites": [
+        {
+          "file": "src/offers.ts",
+          "line": 4,
+          "column": 10,
+          "prefix": "offer_"
+        }
+      ],
+      "text_only_files": [
+        "src/index.html"
+      ]
+    },
+    "metrics": {
+      "elapsed_ms": 41,
+      "flags_inspected": 5,
+      "proposal_candidates": 1
+    }
+  },
+  "blocked_detail": {
+    "finding": {
+      "flag_key": "invoice_v2",
+      "branch_comparison": {
+        "assumption": "Compare the configured rule in isolation. Segment priority, identity membership and live traffic are not replayed.",
+        "reference": "R1",
+        "hypothetical_keep_enabled": true,
+        "cases": [
+          {
+            "environment": "Staging",
+            "audience": "Environment default",
+            "citation": "E1",
+            "configured_expression": "'Download PDF'",
+            "proposed_expression": "'Download PDF'",
+            "branch_changes": false
+          },
+          {
+            "environment": "Production",
+            "audience": "Environment default",
+            "citation": "E2",
+            "configured_expression": "'Download PDF'",
+            "proposed_expression": "'Download PDF'",
+            "branch_changes": false
+          },
+          {
+            "environment": "Production",
+            "audience": "Legacy billing",
+            "citation": "W1",
+            "configured_expression": "'Request an invoice'",
+            "proposed_expression": "'Download PDF'",
+            "branch_changes": true
+          }
+        ]
+      },
+      "status": "likely_active",
+      "confidence": "high",
+      "cleanup_risk": "high",
+      "reference_count": 1,
+      "possible_reference_count": 0,
+      "references": [
+        {
+          "file": "src/checkout.ts",
+          "line": 12,
+          "column": 10,
+          "kind": "hasFeature",
+          "evidence_id": "R1",
+          "patch_supported": true
+        }
+      ],
+      "environments": [
+        {
+          "id": 11,
+          "name": "Staging",
+          "enabled": true,
+          "plain_boolean": true,
+          "segment_overrides": 0,
+          "identity_overrides": 0,
+          "prerequisites": 0,
+          "rules": []
+        },
+        {
+          "id": 12,
+          "name": "Production",
+          "enabled": true,
+          "plain_boolean": true,
+          "segment_overrides": 1,
+          "identity_overrides": 0,
+          "prerequisites": 0,
+          "rules": [
+            {
+              "segment": "Legacy billing",
+              "enabled": false
+            }
+          ]
+        }
+      ],
+      "evidence_summary": "The Legacy billing segment has its own rule in Production.",
+      "evidence": [
+        {
+          "id": "R1",
+          "text": "src/checkout.ts:12:10 — hasFeature"
+        },
+        {
+          "id": "M1",
+          "text": "Flagsmith description contains cleanup intent: on."
+        },
+        {
+          "id": "E1",
+          "text": "Staging: default ON, segment overrides 0, identity overrides 0, prerequisites 0."
+        },
+        {
+          "id": "E2",
+          "text": "Production: default ON, segment overrides 1, identity overrides 0, prerequisites 0."
+        },
+        {
+          "id": "W1",
+          "text": "Production / Legacy billing: configured segment rule OFF; environment default ON."
+        }
+      ],
+      "blockers": [
+        {
+          "code": "segment_rule",
+          "text": "The Legacy billing segment has its own rule in Production.",
+          "citations": [
+            "E2",
+            "W1"
+          ]
+        }
+      ],
+      "limitations": [
+        "Review covers the selected repository root and visible project environments. Runtime SDK fallbacks, deployments and other consumers require human review.",
+        "Removing this lookup also removes its SDK evaluation event. Confirm SDK initialization, offline/default behaviour and the rollback plan.",
+        "Text-only coverage for 1 file(s). Review wrappers and runtime-computed keys outside the supported SDK patterns."
+      ],
+      "proposal_available": false,
+      "keep_enabled": null
+    },
+    "brief": {
+      "mode": "deterministic",
+      "note": null,
+      "action": "hold_for_review",
+      "edit": null,
+      "summary": "The Legacy billing segment has its own rule in Production.",
+      "reasoning": [
+        {
+          "citation": "W1",
+          "text": "Production / Legacy billing: configured segment rule OFF; environment default ON."
+        },
+        {
+          "citation": "E2",
+          "text": "Production: default ON, segment overrides 1, identity overrides 0, prerequisites 0."
+        },
+        {
+          "citation": "M1",
+          "text": "Flagsmith description contains cleanup intent: on."
+        },
+        {
+          "citation": "E1",
+          "text": "Staging: default ON, segment overrides 0, identity overrides 0, prerequisites 0."
+        },
+        {
+          "citation": "R1",
+          "text": "src/checkout.ts:12:10 — hasFeature"
+        }
+      ],
+      "review_checks": [
+        "Check the configured audience rule and its priority in Flagsmith.",
+        "Confirm offline, initialization and fallback behaviour with the owning team."
+      ]
+    }
+  },
+  "proposal": {
+    "proposal_id": "92823c128a9d9b4169f6687edb481d1a732babdd3e8b521a586b7aec8634c23e",
+    "repository": "demo",
+    "base_revision": "fixture-5c4ce4699a6cc333",
+    "flag_key": "checkout_v2",
+    "keep_enabled": true,
+    "evidence_digest": "996ee21886f8c2a5f17b9131ba87f50176f405763b1cab750a072f6cd19c0626",
+    "requires_human_approval": true,
+    "changes": [
+      {
+        "path": "src/checkout.ts",
+        "before_blob_sha": "fbefb91b337a55c06687880433d7aaf96df72ac4",
+        "after_blob_sha": "acd6750af869e1a92a98db39462cb0b599a24a30",
+        "content": "import { default as flagsmith } from '@flagsmith/flagsmith';\n\nexport function checkoutLabel() {\n  return 'Pay securely';\n}\n\nexport function invoiceLabel() {\n  return flagsmith.hasFeature('invoice_v2') ? 'Download PDF' : 'Request an invoice';\n}\n",
+        "diff": "===================================================================\n--- a/src/checkout.ts\t\n+++ b/src/checkout.ts\t\n@@ -1,11 +1,7 @@\n import { default as flagsmith } from '@flagsmith/flagsmith';\n \n export function checkoutLabel() {\n-  if (flagsmith.hasFeature('checkout_v2')) {\n-    return 'Pay securely';\n-  } else {\n-    return 'Continue to payment';\n-  }\n+  return 'Pay securely';\n }\n \n export function invoiceLabel() {\n"
+      }
+    ],
+    "diff": "===================================================================\n--- a/src/checkout.ts\t\n+++ b/src/checkout.ts\t\n@@ -1,11 +1,7 @@\n import { default as flagsmith } from '@flagsmith/flagsmith';\n \n export function checkoutLabel() {\n-  if (flagsmith.hasFeature('checkout_v2')) {\n-    return 'Pay securely';\n-  } else {\n-    return 'Continue to payment';\n-  }\n+  return 'Pay securely';\n }\n \n export function invoiceLabel() {\n",
+    "brief": {
+      "mode": "deterministic",
+      "note": null,
+      "action": "propose_cleanup",
+      "edit": {
+        "tool": "keep_branch",
+        "branch": "on",
+        "sites": [
+          "R1"
+        ]
+      },
+      "summary": "Retirement signal and matching defaults support keeping the ON branch for human review.",
+      "reasoning": [
+        {
+          "citation": "M1",
+          "text": "Flagsmith description contains cleanup intent: on."
+        },
+        {
+          "citation": "E1",
+          "text": "Staging: default ON, segment overrides 0, identity overrides 0, prerequisites 0."
+        },
+        {
+          "citation": "R1",
+          "text": "src/checkout.ts:4:7 — hasFeature"
+        }
+      ],
+      "review_checks": [
+        "Run the repository tests on the retained branch and inspect the removed branch.",
+        "Confirm offline, initialization and fallback behaviour with the owning team.",
+        "Check the rollback plan before retiring the live switch."
+      ]
+    }
+  },
+  "validation": {
+    "valid": true,
+    "proposal_id": "92823c128a9d9b4169f6687edb481d1a732babdd3e8b521a586b7aec8634c23e",
+    "base_revision": "fixture-5c4ce4699a6cc333",
+    "mode": "demo",
+    "requires_human_approval": true,
+    "checked_at": "2026-11-28T07:02:52.965Z"
+  },
+  "events": [
+    {
+      "time": "2026-11-28T07:02:52.919Z",
+      "actor": "flagjanitor",
+      "action": "scan_started",
+      "detail": "demo / demo"
+    },
+    {
+      "time": "2026-11-28T07:02:52.929Z",
+      "actor": "flagjanitor",
+      "action": "list_flags",
+      "detail": "5 Flagsmith records across 2 environments"
+    },
+    {
+      "time": "2026-11-28T07:02:52.959Z",
+      "actor": "flagjanitor",
+      "action": "scan_repository",
+      "detail": "3 source files at fixture-5c4ce4699a6cc333"
+    },
+    {
+      "time": "2026-11-28T07:02:52.960Z",
+      "actor": "flagjanitor",
+      "action": "scan_completed",
+      "detail": "5 findings"
+    },
+    {
+      "time": "2026-11-28T07:02:52.960Z",
+      "actor": "flagjanitor",
+      "action": "inspect_flag_references",
+      "detail": "invoice_v2"
+    },
+    {
+      "time": "2026-11-28T07:02:52.961Z",
+      "actor": "flagjanitor",
+      "action": "proposal_blocked",
+      "detail": "invoice_v2"
+    },
+    {
+      "time": "2026-11-28T07:02:52.963Z",
+      "actor": "flagjanitor",
+      "action": "proposal_generated",
+      "detail": "checkout_v2 / 92823c128a9d"
+    },
+    {
+      "time": "2026-11-28T07:02:52.965Z",
+      "actor": "flagjanitor",
+      "action": "proposal_revalidated",
+      "detail": "checkout_v2"
+    }
+  ]
+}

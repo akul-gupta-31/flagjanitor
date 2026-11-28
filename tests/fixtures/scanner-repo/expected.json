@@ -1,0 +1,52 @@
+{
+  "_about": "Ground truth for the scanner fixture. 'required' must be found; 'optional' may be reported (e.g. comments, config files, wrapper calls, generated code, depending on what the scanner supports); 'forbidden' must never be reported for that flag. Paths are relative to this folder. src/lib/sdk-usage.ts uses the real Flagsmith SDK; the other files use app-level wrappers (flags.isEnabled, useFlag), which an SDK-aware scanner may only see as bare literals.",
+  "flags": {
+    "legacy_search_v1": {
+      "required": [
+        { "path": "src/lib/search.ts", "line": 5, "symbol": "search", "context": "condition", "note": "wrapper call flags.isEnabled" },
+        { "path": "src/api/route.ts", "line": 6, "symbol": "GET", "context": "call", "note": "wrapper call flags.isEnabled" },
+        { "path": "tests/search.test.ts", "line": 4, "context": "test" }
+      ],
+      "optional": [
+        { "path": "src/lib/search.ts", "line": 3, "context": "comment" },
+        { "path": "src/api/route.ts", "line": 10, "context": "comment" },
+        { "path": "tests/search.test.ts", "line": 3, "context": "test" },
+        { "path": "src/generated/client.ts", "line": 3, "note": "generated code: reported unless the scan excludes it" },
+        { "path": "config/flags.yaml", "line": 4, "kind": "config" },
+        { "path": "docs/notes.md", "line": 3, "context": "comment" }
+      ],
+      "forbidden": [
+        { "path": "src/api/route.ts", "line": 11, "why": "legacy_search_v1_old is a different flag" }
+      ]
+    },
+    "legacy_search_v1_old": {
+      "required": [{ "path": "src/api/route.ts", "line": 11 }],
+      "optional": [],
+      "forbidden": [
+        { "path": "src/lib/search.ts", "line": 5, "why": "that is legacy_search_v1" },
+        { "path": "src/api/route.ts", "line": 6, "why": "that is legacy_search_v1" }
+      ]
+    },
+    "holiday_banner_2025": {
+      "required": [
+        { "path": "src/lib/sdk-usage.ts", "line": 5, "symbol": "seasonalBanner", "context": "condition", "kind": "direct", "note": "real SDK read" },
+        { "path": "src/components/Banner.tsx", "line": 4, "symbol": "HolidayBanner", "context": "call", "note": "wrapper useFlag" }
+      ],
+      "optional": [{ "path": "config/flags.yaml", "line": 3, "kind": "config" }],
+      "forbidden": []
+    },
+    "promo_summer": {
+      "required": [
+        { "path": "src/lib/sdk-usage.ts", "line": 10, "kind": "dynamic", "note": "runtime-built key through the real SDK: a possible match" }
+      ],
+      "optional": [
+        { "path": "src/components/Banner.tsx", "line": 10, "kind": "dynamic", "note": "runtime-built key through a wrapper: invisible to an SDK-aware scanner" }
+      ],
+      "forbidden": []
+    }
+  },
+  "dynamic": [
+    { "path": "src/lib/sdk-usage.ts", "line": 10, "why": "Must be reported as dynamic/possible, never as a definite reference." },
+    { "path": "src/components/Banner.tsx", "line": 10, "why": "Must never be attributed to a specific flag as a definite reference." }
+  ]
+}

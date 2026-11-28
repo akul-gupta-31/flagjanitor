@@ -1,0 +1,43 @@
+// Run with: npm run test:unit
+import { createJiti } from "jiti";
+import { fileURLToPath } from "node:url";
+const ROOT = fileURLToPath(new URL("../../src", import.meta.url)).split(String.fromCharCode(92)).join("/");
+const jiti = createJiti(import.meta.url, { alias: { "@": ROOT } });
+const { createMockClient } = await jiti.import(ROOT + "/lib/api/mock-client.ts");
+const api = createMockClient();
+const ok = (c, m) => { if (!c) { console.error("FAIL:", m); process.exitCode = 1; } else console.log("ok  ", m); };
+const expectErr = async (p, code, m) => { try { await p; ok(false, m); } catch (e) { ok(e.code === code, `${m} -> ${e.code}`); } };
+
+const conn = await api.getConnections();
+ok(conn.github.status === "connected" && !JSON.stringify(conn).match(/token|secret/i), "connections, no secrets");
+const prev = await api.getLatestScan();
+ok(prev?.status === "completed", "seed scan completed");
+const scan = await api.startScan();
+ok(scan.status === "running", "scan running");
+await expectErr(api.getFindings(scan.scanId), "scan_not_complete", "findings blocked until complete");
+await new Promise(r => setTimeout(r, 8200));
+const done = await api.getScan(scan.scanId);
+ok(done.status === "completed", "scan completes");
+const res = await api.getFindings(scan.scanId);
+ok(res.summary.totalFlags === 10 && res.summary.likelyActive === 4 && res.summary.potentiallyStale === 4 && res.summary.inconclusive === 2, "summary 10/4/4/2");
+await expectErr(api.generateProposal("fnd_maintenance_mode"), "not_recommended", "no proposal for likely active");
+await expectErr(api.generateProposal("fnd_experiment_pricing_ab"), "needs_investigation", "no proposal for inconclusive");
+const p = await api.generateProposal("fnd_legacy_search_v1");
+ok(p.status === "pending_review" && p.files.length === 4, "proposal pending, 4 files");
+await expectErr(api.createPullRequest(p.id, { title: "x", body: "" }), "not_approved", "PR blocked before approval");
+const rev = await api.requestRevision(p.id, { note: "Keep SearchBox untouched", excludedFiles: ["src/components/search/SearchBox.tsx"] });
+ok(rev.revision === 2 && rev.files.length === 3, "revision drops excluded file");
+await expectErr(api.decideProposal(rev.id, { decision: "approve", includedFiles: [] }), "validation_error", "approve needs >=1 file");
+const appr = await api.decideProposal(rev.id, { decision: "approve", includedFiles: rev.files.slice(0, 2).map(f => f.path) });
+ok(appr.status === "approved" && appr.includedFiles.length === 2, "approved with 2 files");
+const pr = await api.createPullRequest(rev.id, { title: rev.suggestedPrTitle, body: rev.suggestedPrBody });
+ok(pr.url.startsWith("https://github.example/") && pr.status === "open", `PR ${pr.url}`);
+await expectErr(api.createPullRequest(rev.id, { title: "again", body: "" }), "already_exists", "no duplicate PR");
+const d = await api.getFinding("fnd_legacy_search_v1");
+ok(d.latestProposalId === rev.id, "finding links latest proposal");
+const act = await api.getActivity({ limit: 100 });
+console.log("activity:", act.events.map(e => e.type).join(", "));
+const pg = await api.getActivity({ limit: 3 }); const pg2 = await api.getActivity({ limit: 3, before: pg.nextCursor });
+ok(pg2.events[0].id !== pg.events[0].id, "activity pagination");
+
+if (typeof fail !== "undefined" && fail > 0) process.exitCode = 1;
